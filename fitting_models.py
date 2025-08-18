@@ -94,6 +94,9 @@ class FittingModel:
     def fisher_information(self):
         raise NotImplementedError()
 
+    def unbinned_mle(self):
+        raise NotImplementedError()
+
     def check_likelihood_derivative(self,
                                     bin_centre: float = 0,
                                     parameter_low: float=-1000,
@@ -280,8 +283,11 @@ class MeanFit(FittingModel):
         return self.likelihood(bin_centres, parameter) * ((bin_centres - parameter)/(sigma**2))
 
     def fisher_information(self):
-        #return self.n_points/(self.resolution + self.standard_deviation)**2
+        return self.n_points/(self.resolution + self.standard_deviation)**2
+
+    def unbinned_mle(self):
         return np.var([np.mean(points) for points in self.points])
+
 class SigmaFit(FittingModel):
     parameter_name = "Standard Deviation"
     def likelihood(self, bin_centres, parameter):
@@ -294,6 +300,10 @@ class SigmaFit(FittingModel):
 
     def fisher_information(self):
         return 2*self.n_points/(self.resolution + self.standard_deviation)**2
+
+    def unbinned_mle(self):
+        return np.var([np.std(points) - (self.resolution + self.standard_deviation) for points in self.points])
+
 
 class MeanNoZeros(MeanFit, LeastSquaresNoZeros):
     pass
